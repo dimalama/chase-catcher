@@ -51,6 +51,16 @@ describe('isPageReady', () => {
     `;
     expect(isPageReady()).toBe(true);
   });
+
+  // The offer hub shows carousels with no grid container; tiles alone mean ready.
+  it('should return true for hub carousel tiles without a grid container', () => {
+    document.body.innerHTML = makeOfferTile(
+      'carousel_0_X:1',
+      '1 of 5 Test Merchant 5% cash back Add offer',
+      'ico_add_circle'
+    );
+    expect(isPageReady()).toBe(true);
+  });
 });
 
 describe('isAlreadyAdded', () => {
@@ -175,8 +185,8 @@ describe('refreshUnprocessedOffers', () => {
 describe('getRandomDelay', () => {
   it('should return a value between afterClick and afterClick+randomExtra', () => {
     const delay = getRandomDelay();
-    expect(delay).toBeGreaterThanOrEqual(1500);
-    expect(delay).toBeLessThan(1500 + 400);
+    expect(delay).toBeGreaterThanOrEqual(500);
+    expect(delay).toBeLessThan(500 + 400);
   });
 });
 
