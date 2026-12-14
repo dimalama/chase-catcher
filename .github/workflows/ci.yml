@@ -258,3 +258,16 @@ jobs:
             repo: context.repo.repo,
             body: message
           })
+
+  # The one check the "base" ruleset on main requires. Rulesets match job
+  # names, so gating here keeps the rule valid when jobs are added or renamed.
+  ci:
+    # always(): if a needed job fails, a gate without it would be skipped,
+    # and a skipped required check counts as passing.
+    if: always()
+    needs: [verify-pr, dependencies, lint, test, security, build]
+    runs-on: ubuntu-latest
+    steps:
+    - name: Fail if any required job failed or was cancelled
+      if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+      run: exit 1
