@@ -62,7 +62,7 @@
   "overrides": {
     "test-exclude": "^7.0.2",
     "glob": "^14.0.6",
-    "minimatch": "^11.0.9"
+    "minimatch": "^11.0.10"
   },
   "engines": {
     "node": "^22.18.0 || >=24.11.0"
