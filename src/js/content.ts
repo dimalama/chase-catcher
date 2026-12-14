@@ -12,7 +12,7 @@ const config = {
     offerButtonContainer: '[data-cy="offer-tile-alert-container-success"], [class^="r9j"]',
   },
   delays: {
-    afterClick: 1500,
+    afterClick: 500,
     randomExtra: 400,
     minDelay: 500,
     checkInterval: 50,
@@ -65,11 +65,11 @@ export const getRandomDelay = (): number => {
  * Checks if the offers page is loaded and interactive.
  */
 export const isPageReady = (): boolean => {
-  const container = document.querySelector(config.selectors.offerContainer);
-  if (!container) return false;
+  // No grid-container check: the offer hub renders carousels without one,
+  // which made every back-navigation wait out the full timeout.
   return (
     document.querySelectorAll(config.selectors.offerTile).length > 0 &&
-    document.querySelectorAll('[data-cy="commerce-tile-button"]').length > 0
+    document.querySelectorAll(config.selectors.addButton).length > 0
   );
 };
 
@@ -314,6 +314,15 @@ const processNextOffer = async (): Promise<void> => {
     const cashback = nextOffer.querySelector(config.selectors.cashbackAmount)?.textContent ?? '';
     const daysLeft = nextOffer.querySelector(config.selectors.daysLeft)?.textContent ?? '';
 
+    // Per-step durations, logged once per offer to find where the time goes.
+    let mark = Date.now();
+    const timings: string[] = [];
+    const lap = (step: string): void => {
+      const now = Date.now();
+      timings.push(`${step} ${now - mark}ms`);
+      mark = now;
+    };
+
     // Click the tile — Chase navigates to detail page and adds the offer
     (nextOffer as HTMLElement).click();
     processedOfferIds.add(tileId);
@@ -321,6 +330,7 @@ const processNextOffer = async (): Promise<void> => {
 
     // Chase SPA navigates to a detail page after clicking
     const navigatedToDetail = await waitForDetailPage();
+    lap('detail');
     let confirmed = false;
 
     if (navigatedToDetail) {
@@ -329,11 +339,14 @@ const processNextOffer = async (): Promise<void> => {
         isDetailPageConfirmed,
         config.delays.detailConfirmTimeout
       );
+      lap('confirm');
       await navigateBackToList();
+      lap('back');
       // Cross-check on the list using the same signals as the initial scan.
       confirmed =
         detailConfirmed ||
         (await pollFor(() => isTileAddedOnList(tileId), config.delays.listConfirmTimeout));
+      if (!detailConfirmed) lap('list');
       console.log(
         `📋 Offer ${tileId}: ${confirmed ? 'confirmed ✅' : 'not confirmed ❌'}` +
           (confirmed && !detailConfirmed ? ' (via list)' : '')
@@ -341,7 +354,10 @@ const processNextOffer = async (): Promise<void> => {
     } else {
       // Fallback: stayed on list page (inline add)
       confirmed = await waitForOfferConfirmation(nextOffer);
+      lap('inline');
     }
+
+    console.log(`⏱ ${tileId}: ${timings.join(' · ')}`);
 
     if (confirmed) {
       activatedCount++;
