@@ -54,7 +54,7 @@
     "prettier": "^3.10.2",
     "typescript": "^6.0.3",
     "webpack": "^5.109.2",
-    "webpack-cli": "^7.2.2"
+    "webpack-cli": "^7.3.3"
   },
   "dependencies": {
     "webextension-polyfill": "^0.12.0"
