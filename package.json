@@ -53,8 +53,8 @@
     "jest-junit": "^17.0.0",
     "prettier": "^3.10.2",
     "typescript": "^6.0.3",
-    "webpack": "^5.109.2",
-    "webpack-cli": "^7.2.2"
+    "webpack": "^5.114.3",
+    "webpack-cli": "^7.3.4"
   },
   "dependencies": {
     "webextension-polyfill": "^0.12.0"
